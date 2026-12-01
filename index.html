@@ -181,8 +181,17 @@
     let fillLevel = 0;
     const backgroundMusic = document.querySelector("#background-music");
 
+    function startBackgroundMusic() {
+      const playback = backgroundMusic.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    }
+
+    startBackgroundMusic();
+    document.addEventListener("pointerdown", startBackgroundMusic, { once: true });
+    document.addEventListener("keydown", startBackgroundMusic, { once: true });
+
     start.addEventListener("click", () => {
-      backgroundMusic.play().catch(() => {});
+      startBackgroundMusic();
       start.classList.add("hidden");
       question.classList.remove("hidden");
     });
