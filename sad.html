@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a38">
+  <title>sad</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: radial-gradient(ellipse at 50% 5%, #164a78 0%, #0a2a50 48%, #06152f 100%);
+    }
+    .sky { position: relative; width: 100%; height: 100vh; overflow: hidden; flex: none; }
+    .rain { position: absolute; inset: 0; pointer-events: none; }
+    .rain-message { position: absolute; top: 50%; left: 50%; z-index: 3; width: min(900px, 88vw); margin: 0; transform: translate(-50%, -50%); color: #69b9d4; font-size: clamp(1.05rem, 2.1vw, 1.45rem); font-weight: 600; line-height: 1.65; text-align: center; text-shadow: 0 2px 12px #06152f; }
+    .drop {
+      position: absolute;
+      top: -12vh;
+      width: 2px;
+      height: var(--length, 32px);
+      border-radius: 2px;
+      background: linear-gradient(to bottom, transparent, #bdeaffaa);
+      box-shadow: 0 0 7px #7ec9ff55;
+      animation: fall var(--duration, 1s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes fall { to { transform: translate3d(-35px, 125vh, 0); } }
+    .horizon-glow {
+      position: absolute;
+      left: -10%; right: -10%; bottom: 30px; height: 25vh;
+      background: radial-gradient(ellipse at 50% 100%, #4cb6e733, transparent 70%);
+    }
+    .grass-base {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 42px;
+      background: linear-gradient(180deg, #276d3a, #123e28 85%);
+      box-shadow: 0 -8px 28px #0d3e3470;
+    }
+    .grass-blades { position: absolute; left: 0; bottom: 24px; width: 100%; height: 100px; overflow: hidden; }
+    .blade {
+      position: absolute; bottom: 0; left: var(--left); width: var(--width, 4px); height: var(--height);
+      border-radius: 100% 0 0 0; transform: rotate(var(--angle)); transform-origin: bottom center;
+      background: linear-gradient(to top, #1c6335, var(--color, #65ad55)); opacity: .9;
+    }
+    #underground { position: relative; min-height: 58vh; display: grid; place-items: center; padding: 36px 24px; border-top: 18px solid #347b3e; background: repeating-linear-gradient(12deg, #3e2a24 0 24px, #493129 25px 48px, #36231f 49px 72px); box-shadow: inset 0 18px 24px #142b22aa; }
+    #underground::before { content: ""; position: absolute; top: -18px; left: 0; right: 0; height: 18px; background: repeating-linear-gradient(90deg, #438c43 0 18px, #32743b 19px 38px); }
+    #home-button { position: relative; z-index: 1; border: 1px solid #ffffff88; border-radius: 999px; padding: 16px 28px; background: #edfaff; color: #123e63; font: 700 1rem system-ui, sans-serif; box-shadow: 0 8px 24px #071a3870; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease; }
+    #home-button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #071a3890; }
+    #home-button:focus-visible { outline: 3px solid #bdeaff; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .drop { animation-duration: 3s !important; } }
+  </style>
+</head>
+<body>
+  <main class="sky" aria-label="Cielo azul oscuro con lluvia y pasto">
+    <div id="rain" class="rain" aria-hidden="true"></div>
+    <p class="rain-message">Sé que no soy el mejor, sé que no sé cómo ser un novio, pero lo intento por ti. Me duele cuando me respondes seco porque ahí siento que estoy haciendo algo mal. Te amo con toda mi alma. Tampoco me gusta que no quieras contarme las cosas que te pasan, porque eso también es importante para mí. Quiero saber qué te pasa, quiero saber por qué estás triste, quiero saber, y no me dejas entenderte.</p>
+    <div class="horizon-glow" aria-hidden="true"></div>
+    <div id="grass-blades" class="grass-blades" aria-hidden="true"></div>
+    <div class="grass-base" aria-hidden="true"></div>
+  </main>
+  <section id="underground" aria-label="Debajo de la tierra">
+    <button id="home-button" type="button">Ver el final</button>
+  </section>
+  <script>
+    document.querySelector("#home-button").addEventListener("click", () => { window.location.href = "final.html"; });
+
+    const rain = document.querySelector("#rain");
+    for (let i = 0; i < 110; i++) {
+      const drop = document.createElement("span");
+      drop.className = "drop";
+      drop.style.left = `${Math.random() * 105}%`;
+      drop.style.setProperty("--length", `${18 + Math.random() * 34}px`);
+      drop.style.setProperty("--duration", `${0.65 + Math.random() * 0.9}s`);
+      drop.style.setProperty("--delay", `${-Math.random() * 2}s`);
+      rain.appendChild(drop);
+    }
+
+    const grass = document.querySelector("#grass-blades");
+    for (let i = 0; i < 170; i++) {
+      const blade = document.createElement("span");
+      blade.className = "blade";
+      blade.style.setProperty("--left", `${Math.random() * 100}%`);
+      blade.style.setProperty("--width", `${2 + Math.random() * 4}px`);
+      blade.style.setProperty("--height", `${25 + Math.random() * 74}px`);
+      blade.style.setProperty("--angle", `${-28 + Math.random() * 56}deg`);
+      blade.style.setProperty("--color", ["#78c65d", "#55a94e", "#9ad875"][Math.floor(Math.random() * 3)]);
+      grass.appendChild(blade);
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
