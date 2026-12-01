@@ -90,25 +90,11 @@
     @media (prefers-reduced-motion: reduce) { .closing-message { opacity: 1; transform: none; transition: none; } }
     .closing-message p { max-width: 900px; margin: 0; padding: clamp(24px, 5vw, 56px); border: 1px solid #ffffffcc; border-radius: 28px; background: #fff9fc; box-shadow: 0 22px 60px #8c2e5430; color: #7a2042; font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 600; line-height: 1.7; text-align: left; text-wrap: pretty; }
     @media (max-width: 420px) { .choices { flex-direction: column; align-items: center; } }
-    #music-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; min-width: 0; padding: 11px 16px; font-size: .9rem; }
-    #music-panel { position: fixed; right: 16px; bottom: 16px; z-index: 20; width: min(360px, calc(100vw - 32px)); min-height: 200px; padding: 8px; border: 1px solid #ffffffcc; border-radius: 18px; background: #fff9fc; box-shadow: 0 16px 40px #7a204255; text-align: left; }
-    #music-panel.hidden { display: none; }
-    #music-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 7px; color: #7a2042; font-size: .85rem; font-weight: 750; }
-    #close-music { min-width: 0; padding: 2px 9px; box-shadow: none; font-size: 1.1rem; line-height: 1.2; }
-    #music-frame iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
-    #music-help { margin: 7px 4px 2px; color: #7a2042; font-size: .78rem; line-height: 1.4; }
-    #music-help a { color: #9d3159; font-weight: 750; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <main>
-    <button id="music-toggle" type="button" aria-pressed="false">♫ Escuchar Amor</button>
-    <aside id="music-panel" class="hidden" aria-label="Reproductor de música">
-      <div id="music-panel-header"><span>Amor · Emmanuel Cortes</span><button id="close-music" type="button" aria-label="Cerrar reproductor">×</button></div>
-      <div id="music-frame"></div>
-      <p id="music-help">Si no empieza sola, toca ▶ en el reproductor. <a href="https://www.youtube.com/watch?v=TX-1dI8t6WM" target="_blank" rel="noopener">Abrir en YouTube</a></p>
-    </aside>
     <button id="start" type="button">Empezar</button>
     <section id="question" class="hidden">
       <h1>¿Me amas?</h1>
@@ -183,6 +169,9 @@
       <section class="closing-message"><p>Hola, Jas. Hago esto con muchísimo amor para ti. No sé si estaremos juntos toda la vida (ojalá), y la verdad es que me alegro de haberte conocido y de que me hagas sentir algo que jamás había sentido por otra persona. Si no hubiera sido contigo, no creo que hubiera sido con ninguna otra. Te amo hasta con las pocas neuronas que me quedan. A pesar de que a veces no tenemos mucho de qué hablar ni sabemos demasiado el uno del otro, simplemente porque nunca preguntamos y, además, ambos somos penosos, de verdad te amo demasiado. Espero que lo nuestro no cambie nunca y que tampoco sea algo pasajero. Sé que para todo el mundo seguramente suene estúpido tener una relación a distancia, pero es que tú abriste mi corazón y me hiciste sentir algo que jamás pensé que iba a sentir por nadie. Bueno, eso, se me fue la imaginación.</p><button id="rain-button" type="button">Ver otra sorpresa 💙</button></section>
 
   </section>
+  <audio id="background-music" preload="none" loop aria-label="Amor de Emmanuel Cortes">
+    <source src="Emmanuel%20Cortes-%20Amor%20(Official%20Video).mp3" type="audio/mpeg">
+  </audio>
   <script>
     const start = document.querySelector("#start");
     const question = document.querySelector("#question");
@@ -190,41 +179,10 @@
     const heart = document.querySelector("#heart");
     const fill = document.querySelector("#fill");
     let fillLevel = 0;
-    const musicToggle = document.querySelector("#music-toggle");
-    const musicPanel = document.querySelector("#music-panel");
-    const musicFrame = document.querySelector("#music-frame");
-    let musicOn = false;
-
-    function startMusic() {
-      if (musicOn) return;
-      musicOn = true;
-      musicToggle.textContent = "♫ Amor: reproductor abierto";
-      musicToggle.setAttribute("aria-pressed", "true");
-      musicPanel.classList.remove("hidden");
-      const player = document.createElement("iframe");
-      player.title = "Amor — Emmanuel Cortes (video oficial)";
-      player.width = "360";
-      player.height = "203";
-      player.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
-      player.referrerPolicy = "strict-origin-when-cross-origin";
-      player.allowFullscreen = true;
-      player.src = "https://www.youtube-nocookie.com/embed/TX-1dI8t6WM?autoplay=1&controls=1&playsinline=1";
-      musicFrame.replaceChildren(player);
-    }
-
-    function stopMusic() {
-      musicOn = false;
-      musicFrame.replaceChildren();
-      musicPanel.classList.add("hidden");
-      musicToggle.textContent = "♫ Escuchar Amor";
-      musicToggle.setAttribute("aria-pressed", "false");
-    }
-
-    musicToggle.addEventListener("click", () => musicOn ? stopMusic() : startMusic());
-    document.querySelector("#close-music").addEventListener("click", stopMusic);
+    const backgroundMusic = document.querySelector("#background-music");
 
     start.addEventListener("click", () => {
-      startMusic();
+      backgroundMusic.play().catch(() => {});
       start.classList.add("hidden");
       question.classList.remove("hidden");
     });
