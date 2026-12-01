@@ -90,11 +90,13 @@
     @media (prefers-reduced-motion: reduce) { .closing-message { opacity: 1; transform: none; transition: none; } }
     .closing-message p { max-width: 900px; margin: 0; padding: clamp(24px, 5vw, 56px); border: 1px solid #ffffffcc; border-radius: 28px; background: #fff9fc; box-shadow: 0 22px 60px #8c2e5430; color: #7a2042; font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 600; line-height: 1.7; text-align: left; text-wrap: pretty; }
     @media (max-width: 420px) { .choices { flex-direction: column; align-items: center; } }
+    #music-toggle { position: fixed; top: 16px; right: 16px; z-index: 10; min-width: 0; padding: 11px 16px; font-size: .9rem; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <main>
+    <button id="music-toggle" type="button" aria-pressed="false">♫ Música: apagada</button>
     <button id="start" type="button">Empezar</button>
     <section id="question" class="hidden">
       <h1>¿Me amas?</h1>
@@ -176,8 +178,67 @@
     const heart = document.querySelector("#heart");
     const fill = document.querySelector("#fill");
     let fillLevel = 0;
+    const musicToggle = document.querySelector("#music-toggle");
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 698.46, 587.33, 523.25, 659.25, 783.99, 1046.5, 783.99, 698.46, 659.25, 587.33];
+    const bassNotes = [130.81, 174.61, 146.83, 196];
+    let audioContext = null;
+    let musicTimer = null;
+    let musicStep = 0;
+    let musicOn = false;
+
+    function playTone(frequency, startAt, duration, volume, type = "sine") {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      envelope.gain.setValueAtTime(0.0001, startAt);
+      envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.04);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      oscillator.connect(envelope);
+      envelope.connect(audioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + 0.03);
+    }
+
+    function playMusicStep() {
+      if (!musicOn || !audioContext) return;
+      const now = audioContext.currentTime;
+      playTone(melody[musicStep % melody.length], now, 0.48, 0.035);
+      if (musicStep % 4 === 0) {
+        playTone(bassNotes[Math.floor(musicStep / 4) % bassNotes.length], now, 1.25, 0.018, "triangle");
+      }
+      musicStep += 1;
+      musicTimer = window.setTimeout(playMusicStep, 520);
+    }
+
+    async function startMusic() {
+      if (musicOn) return;
+      musicOn = true;
+      musicToggle.textContent = "♫ Música: encendida";
+      musicToggle.setAttribute("aria-pressed", "true");
+      try {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        await audioContext.resume();
+        playMusicStep();
+      } catch {
+        musicOn = false;
+        musicToggle.textContent = "♫ Música: apagada";
+        musicToggle.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    function stopMusic() {
+      musicOn = false;
+      window.clearTimeout(musicTimer);
+      musicToggle.textContent = "♫ Música: apagada";
+      musicToggle.setAttribute("aria-pressed", "false");
+      if (audioContext && audioContext.state === "running") audioContext.suspend();
+    }
+
+    musicToggle.addEventListener("click", () => musicOn ? stopMusic() : startMusic());
 
     start.addEventListener("click", () => {
+      startMusic();
       start.classList.add("hidden");
       question.classList.remove("hidden");
     });
