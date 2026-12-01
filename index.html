@@ -96,15 +96,18 @@
     #music-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 7px; color: #7a2042; font-size: .85rem; font-weight: 750; }
     #close-music { min-width: 0; padding: 2px 9px; box-shadow: none; font-size: 1.1rem; line-height: 1.2; }
     #music-frame iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
+    #music-help { margin: 7px 4px 2px; color: #7a2042; font-size: .78rem; line-height: 1.4; }
+    #music-help a { color: #9d3159; font-weight: 750; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <main>
-    <button id="music-toggle" type="button" aria-pressed="false">♫ Música: apagada</button>
+    <button id="music-toggle" type="button" aria-pressed="false">♫ Escuchar Amor</button>
     <aside id="music-panel" class="hidden" aria-label="Reproductor de música">
       <div id="music-panel-header"><span>Amor · Emmanuel Cortes</span><button id="close-music" type="button" aria-label="Cerrar reproductor">×</button></div>
       <div id="music-frame"></div>
+      <p id="music-help">Si no empieza sola, toca ▶ en el reproductor. <a href="https://www.youtube.com/watch?v=TX-1dI8t6WM" target="_blank" rel="noopener">Abrir en YouTube</a></p>
     </aside>
     <button id="start" type="button">Empezar</button>
     <section id="question" class="hidden">
@@ -195,7 +198,7 @@
     function startMusic() {
       if (musicOn) return;
       musicOn = true;
-      musicToggle.textContent = "♫ Música: encendida";
+      musicToggle.textContent = "♫ Amor: reproductor abierto";
       musicToggle.setAttribute("aria-pressed", "true");
       musicPanel.classList.remove("hidden");
       const player = document.createElement("iframe");
@@ -213,7 +216,7 @@
       musicOn = false;
       musicFrame.replaceChildren();
       musicPanel.classList.add("hidden");
-      musicToggle.textContent = "♫ Música: apagada";
+      musicToggle.textContent = "♫ Escuchar Amor";
       musicToggle.setAttribute("aria-pressed", "false");
     }
 
