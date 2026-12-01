@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071a38">
+  <title>El final</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: radial-gradient(ellipse at 50% 30%, #164a78 0%, #0a2a50 48%, #06152f 100%);
+      color: #8ed4ee;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    p {
+      max-width: 950px;
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      text-wrap: balance;
+      text-shadow: 0 4px 24px #0006;
+      animation: appear 900ms ease both;
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { p { animation: none; } }
+  </style>
+</head>
+<body>
+  <p>Ya, este es el final. Te amo y anda a escribirme qué te pareció.</p>
+</body>
+</html>
+
