@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7a9c4">
+  <title>Mi página</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      background: #f7a9c4;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.can-scroll { min-height: 200vh; overflow-y: auto; }
+    main { width: 100%; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    #scroll-space { flex: 0 0 auto; width: 100%; min-height: 100vh; padding: 12vh 20px 16vh; display: flex; flex-direction: column; align-items: center; gap: 12vh; }
+    .love-window { width: min(86vw, 520px); min-height: 250px; overflow: hidden; border: 1px solid #ffffffbb; border-radius: 22px; background: #fff9fc; box-shadow: 0 22px 60px #8c2e5440; opacity: 0; transform: translateY(48px) scale(.94); transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.8,.2,1); transition-delay: var(--delay, 0ms); }
+    .love-window:nth-child(even) { transform: translateX(48px) translateY(40px) scale(.94); }
+    .love-window.visible { opacity: 1; transform: translate(0, 0) scale(1); }
+    .window-bar { height: 42px; display: flex; align-items: center; gap: 7px; padding: 0 15px; background: #ffe2ec; border-bottom: 1px solid #f4ccda; }
+    .window-dot { width: 10px; height: 10px; border-radius: 50%; background: #f48baa; }
+    .window-dot:nth-child(2) { background: #f4c76d; }
+    .window-dot:nth-child(3) { background: #82cda0; }
+    .window-title { margin-left: 8px; color: #91405d; font-size: .85rem; font-weight: 700; }
+    .window-content { min-height: 208px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; color: #7a2042; text-align: center; }
+    .window-emoji { font-size: 3.6rem; line-height: 1; }
+    .window-message { margin: 0; font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 800; }
+    @media (prefers-reduced-motion: reduce) { .love-window, .closing-message { opacity: 1; transform: none; transition: none; } }
+    h1 { margin: 0 0 28px; color: #7a2042; font-size: clamp(2rem, 7vw, 3.5rem); }
+    #lie-reply { margin: 0; color: #7a2042; font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 800; }
+    #continue-prompt { margin: 0; color: #7a2042; font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 900; }
+    #continue-prompt span { display: block; font-size: clamp(4rem, 12vw, 7rem); line-height: .9; animation: point-down 1s ease-in-out infinite; }
+    @keyframes point-down { 50% { transform: translateY(12px); } }
+    #ending { margin: 0; color: #7a2042; font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 800; }
+    #no-reply { margin: 0; color: #7a2042; font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; }
+    #doubt-text { margin: 0 0 26px; color: #7a2042; font-size: clamp(1.8rem, 6vw, 3rem); font-weight: 750; }
+    button {
+      min-width: 150px;
+      padding: 17px 30px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff9fb;
+      color: #9d3159;
+      box-shadow: 0 12px 30px #9d315933;
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    button:hover { transform: translateY(-3px); box-shadow: 0 16px 34px #9d315944; }
+    button:active { transform: translateY(0) scale(.98); }
+    button:focus-visible { outline: 3px solid #7a2042; outline-offset: 5px; }
+    .hidden { display: none; }
+    .choices { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .choices.hidden { display: none; }
+    #heart-caption { margin: 0 0 12px; color: #7a2042; font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; letter-spacing: .06em; }
+    #heart {
+      position: relative;
+      display: block;
+      width: clamp(230px, 65vw, 430px);
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      filter: drop-shadow(0 20px 24px #a51e4b33);
+    }
+    #heart-percent { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); padding: 5px 12px; border: 1px solid #fff9; border-radius: 999px; background: #fff8; color: #7a2042; font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 900; line-height: 1.2; text-shadow: 0 1px 2px #fff; pointer-events: none; }
+    #heart-mood { position: absolute; left: 50%; top: 70%; transform: translate(-50%, -50%); font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1; pointer-events: none; filter: drop-shadow(0 2px 3px #fff); }
+    #heart:hover { transform: scale(1.04); box-shadow: none; }
+    #heart:active { transform: scale(.98); }
+    #heart:focus-visible { outline: 3px solid #9d3159; outline-offset: 10px; border-radius: 24px; }
+    #heart.hidden { display: none; }
+    #heart svg { display: block; width: 100%; overflow: visible; }
+    #fill { transition: y 120ms linear; }
+    .closing-message { width: 100%; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: clamp(24px, 6vw, 80px); opacity: 0; transform: translateY(55px) scale(.97); transition: opacity 850ms ease, transform 850ms cubic-bezier(.2,.8,.2,1); }
+    .closing-message.visible { opacity: 1; transform: translateY(0) scale(1); }
+    @media (prefers-reduced-motion: reduce) { .closing-message { opacity: 1; transform: none; transition: none; } }
+    .closing-message p { max-width: 900px; margin: 0; padding: clamp(24px, 5vw, 56px); border: 1px solid #ffffffcc; border-radius: 28px; background: #fff9fc; box-shadow: 0 22px 60px #8c2e5430; color: #7a2042; font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-weight: 600; line-height: 1.7; text-align: left; text-wrap: pretty; }
+    @media (max-width: 420px) { .choices { flex-direction: column; align-items: center; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <button id="start" type="button">Empezar</button>
+    <section id="question" class="hidden">
+      <h1>¿Me amas?</h1>
+      <div class="choices">
+        <button id="yes" type="button">Sí</button>
+        <button id="no" type="button">No</button>
+      </div>
+    </section>
+    <p id="no-reply" class="hidden">ah ya ok</p>
+    <p id="lie-reply" class="hidden">si no terminamos ok</p>
+    <section id="follow-up" class="hidden">
+      <p id="doubt-text">No me mientas eh</p>
+      <div class="choices">
+        <button id="lie" type="button">Te mentí</button>
+        <button id="truth" type="button">Es la verdad</button>
+      </div>
+    </section>
+    <p id="heart-caption" class="hidden">CUANTO?</p>
+    <button id="heart" class="hidden" type="button" aria-label="Corazón de vidrio vacío. Haz clic para llenarlo de rojo">
+      <svg viewBox="0 0 200 180" role="img" aria-label="Corazón de vidrio que se llena de rojo">
+        <defs>
+          <clipPath id="heart-shape">
+            <path d="M100 171 C84 155 15 105 15 57 C15 12 71 4 100 43 C129 4 185 12 185 57 C185 105 116 155 100 171 Z" />
+          </clipPath>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".9" />
+            <stop offset=".45" stop-color="#fff" stop-opacity=".35" />
+            <stop offset="1" stop-color="#fff" stop-opacity=".68" />
+          </linearGradient>
+          <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff5b75" />
+            <stop offset="1" stop-color="#d9003d" />
+          </linearGradient>
+          <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".95" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#heart-shape)">
+          <rect x="0" y="0" width="200" height="180" fill="url(#glass)" />
+          <rect id="fill" x="0" y="171" width="200" height="180" fill="url(#red)" />
+          <path d="M39 55 C42 31 64 25 79 39" fill="none" stroke="url(#shine)" stroke-width="9" stroke-linecap="round" />
+          <path d="M32 72 C33 66 34 62 37 59" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round" />
+        </g>
+        <path d="M100 171 C84 155 15 105 15 57 C15 12 71 4 100 43 C129 4 185 12 185 57 C185 105 116 155 100 171 Z" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5" />
+        <path d="M100 163 C80 144 23 103 23 58 C23 25 61 15 84 42" fill="none" stroke="#fff" stroke-opacity=".36" stroke-width="2" />
+      </svg>
+      <span id="heart-percent" aria-hidden="true">0%</span>
+      <span id="heart-mood" aria-hidden="true">😭</span>
+    </button>
+    <button id="confirm-heart" class="hidden" type="button">SEGURA?</button>
+    <p id="ending" class="hidden">ok... hay mas peces decian...</p>
+    <div id="full-actions" class="choices hidden">
+      <button id="continue" type="button">seguir?</button>
+      <button type="button">no seguir</button>
+    </div>
+    <p id="continue-prompt" class="hidden">baja<span aria-hidden="true">↓</span></p>
+  </main>
+  <section id="scroll-space" aria-label="Mensajes sorpresa">
+    <article class="love-window">
+      <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">Un mensajito</span></div>
+      <div class="window-content"><span class="window-emoji" aria-hidden="true">💗</span><p class="window-message">Me haces feliz</p></div>
+    </article>
+    <article class="love-window">
+      <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">Otra cosita</span></div>
+      <div class="window-content"><span class="window-emoji" aria-hidden="true">🥰</span><p class="window-message">Mi primer gran amor</p></div>
+    </article>
+    <article class="love-window">
+      <div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">La última</span></div>
+      <div class="window-content"><span class="window-emoji" aria-hidden="true">💖</span><p class="window-message">67</p></div>
+    </article>
+      <section class="closing-message"><p>Hola, Jas. Hago esto con muchísimo amor para ti. No sé si estaremos juntos toda la vida (ojalá), y la verdad es que me alegro de haberte conocido y de que me hagas sentir algo que jamás había sentido por otra persona. Si no hubiera sido contigo, no creo que hubiera sido con ninguna otra. Te amo hasta con las pocas neuronas que me quedan. A pesar de que a veces no tenemos mucho de qué hablar ni sabemos demasiado el uno del otro, simplemente porque nunca preguntamos y, además, ambos somos penosos, de verdad te amo demasiado. Espero que lo nuestro no cambie nunca y que tampoco sea algo pasajero. Sé que para todo el mundo seguramente suene estúpido tener una relación a distancia, pero es que tú abriste mi corazón y me hiciste sentir algo que jamás pensé que iba a sentir por nadie. Bueno, eso, se me fue la imaginación.</p><button id="rain-button" type="button">Ver otra sorpresa 💙</button></section>
+
+  </section>
+  <script>
+    const start = document.querySelector("#start");
+    const question = document.querySelector("#question");
+    const followUp = document.querySelector("#follow-up");
+    const heart = document.querySelector("#heart");
+    const fill = document.querySelector("#fill");
+    let fillLevel = 0;
+
+    start.addEventListener("click", () => {
+      start.classList.add("hidden");
+      question.classList.remove("hidden");
+    });
+
+    document.querySelector("#yes").addEventListener("click", () => {
+      question.classList.add("hidden");
+      followUp.classList.remove("hidden");
+    });
+
+    document.querySelector("#no").addEventListener("click", () => {
+      question.classList.add("hidden");
+      document.querySelector("#no-reply").classList.remove("hidden");
+    });
+
+    document.querySelector("#lie").addEventListener("click", () => {
+      followUp.classList.add("hidden");
+      document.querySelector("#lie-reply").classList.remove("hidden");
+    });
+
+    document.querySelector("#truth").addEventListener("click", () => {
+      followUp.classList.add("hidden");
+      document.querySelector("#heart-caption").classList.remove("hidden");
+      heart.classList.remove("hidden");
+    });
+
+    let isDragging = false;
+
+    function updateFillFromPointer(event) {
+      const bounds = heart.getBoundingClientRect();
+      const heartTop = bounds.top + bounds.height * (4 / 180);
+      const heartBottom = bounds.top + bounds.height * (171 / 180);
+      const position = Math.max(0, Math.min(1, (event.clientY - heartTop) / (heartBottom - heartTop)));
+      fillLevel = (1 - position) * 100;
+      fill.setAttribute("y", String(171 - fillLevel * 1.67));
+      document.querySelector("#heart-percent").textContent = `${Math.round(fillLevel)}%`;
+      const mood = fillLevel < 20 ? "😭" : fillLevel < 40 ? "😢" : fillLevel < 60 ? "😔" : fillLevel < 80 ? "🥰" : "😍";
+      document.querySelector("#heart-mood").textContent = mood;
+      heart.setAttribute("aria-label", `Corazón de vidrio lleno al ${Math.round(fillLevel)} por ciento`);
+    }
+
+    document.querySelector("#continue").addEventListener("click", () => {
+      document.querySelector("#ending").classList.add("hidden");
+      document.querySelector("#full-actions").classList.add("hidden");
+      document.querySelector("#continue-prompt").classList.remove("hidden");
+      document.body.classList.add("can-scroll");
+    });
+
+    document.querySelector("#confirm-heart").addEventListener("click", () => {
+      const isLow = fillLevel < 25;
+      const isSmall = fillLevel > 25 && fillLevel < 50;
+      const isMedium = fillLevel > 50 && fillLevel < 85;
+      const isAlmost = fillLevel > 85 && fillLevel <= 99;
+      const isFull = Math.round(fillLevel) === 100;
+      if (isLow || isSmall || isMedium || isAlmost || isFull) {
+        const ending = document.querySelector("#ending");
+        document.querySelector("#full-actions").classList.toggle("hidden", !isFull);
+        ending.textContent = isFull
+          ? "yo tambien te amo muchito"
+          : isLow
+            ? "ok... hay mas peces decian..."
+            : isSmall
+              ? "tan poquito?"
+              : isMedium
+                ? "Mmm, está bien, pero pensaba que sí me amabas mucho"
+                : "hey no que 100?";
+        document.querySelector("#heart-caption").classList.add("hidden");
+        heart.classList.add("hidden");
+        document.querySelector("#confirm-heart").classList.add("hidden");
+        ending.classList.remove("hidden");
+      }
+    });
+    function beginDrag(event) {
+      isDragging = true;
+      if (event.pointerId !== undefined && heart.setPointerCapture) heart.setPointerCapture(event.pointerId);
+      updateFillFromPointer(event);
+      if (event.preventDefault) event.preventDefault();
+    }
+
+    function moveDrag(event) {
+      if (isDragging) updateFillFromPointer(event);
+    }
+
+    function finishDrag(showConfirm) {
+      const wasDragging = isDragging;
+      isDragging = false;
+      if (showConfirm && wasDragging) document.querySelector("#confirm-heart").classList.remove("hidden");
+    }
+
+    if ("PointerEvent" in window) {
+      heart.addEventListener("pointerdown", beginDrag);
+      heart.addEventListener("pointermove", moveDrag);
+      heart.addEventListener("pointerup", () => finishDrag(true));
+      heart.addEventListener("pointercancel", () => finishDrag(false));
+    } else {
+      heart.addEventListener("mousedown", beginDrag);
+      window.addEventListener("mousemove", moveDrag);
+      window.addEventListener("mouseup", () => finishDrag(true));
+      heart.addEventListener("touchstart", (event) => {
+        beginDrag(event.touches[0]);
+        event.preventDefault();
+      }, { passive: false });
+      window.addEventListener("touchmove", (event) => {
+        if (!isDragging) return;
+        moveDrag(event.touches[0]);
+        event.preventDefault();
+      }, { passive: false });
+      window.addEventListener("touchend", () => finishDrag(true));
+      window.addEventListener("touchcancel", () => finishDrag(false));
+    }
+
+    const windows = document.querySelectorAll(".love-window, .closing-message");
+    if ("IntersectionObserver" in window) {
+      const windowObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            windowObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      windows.forEach((card, index) => {
+        card.style.setProperty("--delay", `${index * 120}ms`);
+        windowObserver.observe(card);
+      });
+    } else {
+      windows.forEach((card) => card.classList.add("visible"));
+    }
+    document.querySelector("#rain-button").addEventListener("click", () => {
+      window.location.href = "sad.html";
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
